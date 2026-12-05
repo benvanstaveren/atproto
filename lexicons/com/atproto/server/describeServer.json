@@ -41,6 +41,11 @@
             "did": {
               "type": "string",
               "format": "did"
+            },
+            "capabilities": {
+              "type": "ref",
+              "description": "Features this server's software implements. Absent on servers that predate it: clients then probe as before.",
+              "ref": "#capabilities"
             }
           }
         }
@@ -57,6 +62,82 @@
       "type": "object",
       "properties": {
         "email": { "type": "string" }
+      }
+    },
+    "capabilities": {
+      "type": "object",
+      "description": "Keyed by feature. A key is present only if the server's software implements that feature: a missing key means it does not, or that the server does not report it. Servers may report keys not listed here; a key that is listed, or listed later, must keep the shape and meaning given here, so an implementation-specific key never reuses an official name for a different feature.",
+      "properties": {
+        "spaces": {
+          "type": "ref",
+          "ref": "#capability",
+          "description": "Permissioned spaces (com.atproto.space.*)."
+        },
+        "email": {
+          "type": "ref",
+          "ref": "#capability",
+          "description": "The server can send email (confirmation, password reset, sign-in codes)."
+        },
+        "twoFactorEmail": {
+          "type": "ref",
+          "ref": "#capability",
+          "description": "Accounts can require a code sent by email to sign in."
+        },
+        "appPasswords": {
+          "type": "ref",
+          "ref": "#capability",
+          "description": "App passwords (com.atproto.server.createAppPassword)."
+        },
+        "oauth": {
+          "type": "ref",
+          "ref": "#capability",
+          "description": "OAuth authorization for this server's accounts."
+        },
+        "importRepo": {
+          "type": "ref",
+          "ref": "#importRepoCapability",
+          "description": "Repository import (com.atproto.repo.importRepo)."
+        },
+        "accountMigration": {
+          "type": "ref",
+          "ref": "#accountMigrationCapability",
+          "description": "Moving accounts between servers."
+        }
+      }
+    },
+    "capability": {
+      "type": "object",
+      "required": ["enabled"],
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "description": "Whether the feature is switched on on this server."
+        }
+      }
+    },
+    "importRepoCapability": {
+      "type": "object",
+      "required": ["enabled"],
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "description": "Whether the feature is switched on on this server."
+        },
+        "maxBytes": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Largest repository CAR file accepted, in bytes. Absent when there is no limit."
+        }
+      }
+    },
+    "accountMigrationCapability": {
+      "type": "object",
+      "required": ["incoming"],
+      "properties": {
+        "incoming": {
+          "type": "boolean",
+          "description": "Whether accounts can be moved to this server by calling it directly (com.atproto.server.createAccount with an existing DID)."
+        }
       }
     }
   }

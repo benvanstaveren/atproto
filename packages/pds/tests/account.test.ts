@@ -70,6 +70,12 @@ describe('account', () => {
     )
     expect(res.data.links?.termsOfService).toBe('https://example.com/tos')
     expect(res.data.contact?.email).toBe('abuse@example.com')
+    expect(res.data.capabilities).toMatchObject({
+      appPasswords: { enabled: true },
+      oauth: { enabled: true },
+      importRepo: { enabled: true, maxBytes: 123_456 },
+      accountMigration: { incoming: true },
+    })
   })
 
   it('fails on invalid handles', async ({ agent }) => {
